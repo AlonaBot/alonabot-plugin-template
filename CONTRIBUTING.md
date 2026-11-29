@@ -4,6 +4,8 @@
 
 Contributions to features, bug fixes, tests, and documentation are welcome. See the [README](README.md#set-up-the-sdk-and-cli) for development setup and local debugging.
 
+The SDK version is pinned in `go.mod`; Dependabot checks daily and opens `build/deps` PRs to upgrade it.
+
 ## Change the plugin
 
 Commands are registered in `New` in `plugin.go`. When adding or changing a feature, update configuration declarations in `plugin_config_schema.json` and add corresponding tests in `plugin_test.go`. Update the README when usage changes.
@@ -16,6 +18,7 @@ Run checks relevant to your change:
 
 ```bash
 go vet ./...
+golangci-lint run
 go test -race ./...
 alonabot check .
 alonabot test .
