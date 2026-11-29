@@ -4,6 +4,8 @@
 
 欢迎提交功能、问题修复、测试与文档改进。开发环境和本地调试见 [README](README.zh-CN.md#准备-sdk-与-cli)。
 
+SDK 版本固定在 `go.mod`，由 Dependabot 每天检查并开 `build/deps` PR 升级。
+
 ## 修改插件
 
 命令在 `plugin.go` 的 `New` 中注册。新增或修改功能时，同步调整配置声明 `plugin_config_schema.json`，并在 `plugin_test.go` 中补充对应测试。涉及使用方式变化时，更新 README。
@@ -16,6 +18,7 @@
 
 ```bash
 go vet ./...
+golangci-lint run
 go test -race ./...
 alonabot check .
 alonabot test .
