@@ -40,7 +40,7 @@ go install github.com/AlonaBot/AlonaBot/cmd/alonabot@latest
 The `hello` command is registered with:
 
 ```go
-p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.Context) error {
+p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.CommandContext) error {
     return c.Reply("Hello AlonaBot")
 })
 ```
