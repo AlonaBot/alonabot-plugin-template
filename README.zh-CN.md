@@ -79,4 +79,4 @@ alonabot pack . --target linux/amd64 --out bin
 
 提交功能、修复问题或改进文档，请阅读[贡献指南](CONTRIBUTING.zh-CN.md)。
 
-更多 SDK 用法见 [Core 插件指南](https://github.com/AlonaBot/AlonaBot/blob/main/docs/plugin-guide.zh-CN.md)。
+更多 SDK 用法见 [Core 插件指南](https://alonabot.github.io/docs/tutorial/project)。
