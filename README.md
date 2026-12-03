@@ -79,4 +79,4 @@ Enable GitHub Actions in the generated repository. The tag must match the plugin
 
 See the [contribution guide](CONTRIBUTING.md) to add features, fix bugs, or improve documentation.
 
-For more SDK usage, see the [Core plugin guide](https://github.com/AlonaBot/AlonaBot/blob/main/docs/plugin-guide.md).
+For more SDK usage, see the [Core plugin guide](https://alonabot.github.io/en/docs/tutorial/project).
