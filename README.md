@@ -13,20 +13,26 @@ A project template for developing AlonaBot plugins. It demonstrates the same hel
 
 ## Set up the SDK and CLI
 
-Install the Go version declared in `go.mod`, then fetch the latest SDK and install the CLI:
+Install the Go version declared in `go.mod`, then fetch the pinned SDK and install the matching CLI with the plugin project's Go toolchain.
 
 **Bash (Linux / macOS)**
 
 ```bash
-go get github.com/AlonaBot/AlonaBot@latest
-go install github.com/AlonaBot/AlonaBot/cmd/alonabot@latest
+sdk=github.com/AlonaBot/AlonaBot
+version=v0.6.0-dev.0
+go get "${sdk}@${version}"
+GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 ```
 
 **PowerShell (Windows)**
 
 ```powershell
-go get github.com/AlonaBot/AlonaBot@latest
-go install github.com/AlonaBot/AlonaBot/cmd/alonabot@latest
+$sdk = 'github.com/AlonaBot/AlonaBot'
+$version = 'v0.6.0-dev.0'
+go get "${sdk}@${version}"
+$env:GOTOOLCHAIN = go env GOVERSION
+go install "${sdk}/cmd/alonabot@${version}"
+Remove-Item Env:GOTOOLCHAIN
 ```
 
 ## Write commands
@@ -48,6 +54,8 @@ p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.Comm
 The handler replies with `c.Reply("Hello AlonaBot")`; `.Menu()` adds the command to automatic menus.
 
 To add a command, register its handler in `New`, add configuration declarations as needed, and verify replies and failure paths in `plugin_test.go`. Split implementation files by feature as the plugin grows.
+
+During plugin construction, register AI tools with `tool.Register`, typed RPCs with `rpc.Register` or `rpc.RegisterStream`, and HTTP routes with `web.Register`. RPC handlers receive `*sdk.RPCContext`. The matching CLI generates component resources during the build.
 
 ## Debug and check locally
 
@@ -71,7 +79,7 @@ To publish from your own repository:
 
 1. Update `version` in `plugin.yaml`. Replace the examples in `CHANGELOG.md` with actual English release notes under a `## [version] - YYYY-MM-DD` heading.
 2. Commit the changes, then create and push a matching `v<version>` tag, such as `v0.1.0`.
-3. The `Release` workflow fetches the latest SDK, builds its matching CLI, runs tests, and packages linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, and windows/amd64. It uploads the archives and publishes the version's release notes.
+3. The `Release` workflow fetches the SDK pinned in `go.mod`, builds its matching CLI, runs tests, and packages linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, and windows/amd64. It uploads the archives and publishes the version's release notes.
 
 Enable GitHub Actions in the generated repository. The tag must match the plugin version, and `source` must match the repository path; the release script stops if either check fails.
 
