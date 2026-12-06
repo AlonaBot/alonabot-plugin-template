@@ -13,20 +13,26 @@
 
 ## 准备 SDK 与 CLI
 
-先安装 `go.mod` 声明的 Go 版本，然后获取最新 SDK 并安装 CLI：
+先安装 `go.mod` 声明的 Go 版本，再获取锁定的 SDK，并用插件工程的 Go 工具链安装配套 CLI。
 
 **Bash (Linux / macOS)**
 
 ```bash
-go get github.com/AlonaBot/AlonaBot@latest
-go install github.com/AlonaBot/AlonaBot/cmd/alonabot@latest
+sdk=github.com/AlonaBot/AlonaBot
+version=v0.6.0-dev.0
+go get "${sdk}@${version}"
+GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 ```
 
 **PowerShell (Windows)**
 
 ```powershell
-go get github.com/AlonaBot/AlonaBot@latest
-go install github.com/AlonaBot/AlonaBot/cmd/alonabot@latest
+$sdk = 'github.com/AlonaBot/AlonaBot'
+$version = 'v0.6.0-dev.0'
+go get "${sdk}@${version}"
+$env:GOTOOLCHAIN = go env GOVERSION
+go install "${sdk}/cmd/alonabot@${version}"
+Remove-Item Env:GOTOOLCHAIN
 ```
 
 ## 编写命令
@@ -48,6 +54,8 @@ p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.Comm
 处理函数通过 `c.Reply("Hello AlonaBot")` 回复；`.Menu()` 将命令加入自动菜单。
 
 新增命令时，在 `New` 中注册处理函数，按需补充配置声明，并在 `plugin_test.go` 中验证回复与失败路径。实现增多后可按功能拆分文件。
+
+在插件构造期用 `tool.Register` 注册 AI 工具，用 `rpc.Register` 或 `rpc.RegisterStream` 注册类型化 RPC，RPC 处理函数接收 `*sdk.RPCContext`。HTTP 路由用 `web.Register` 登记。配套 CLI 在构建时生成组件资源。
 
 ## 本地调试与检查
 
@@ -71,7 +79,7 @@ alonabot pack . --target linux/amd64 --out bin
 
 1. 更新 `plugin.yaml` 的 `version`，将 `CHANGELOG.md` 示例替换为实际英文发布说明，使用 `## [版本] - YYYY-MM-DD` 标题。
 2. 提交变更后，创建并推送匹配的 `v<版本>` 标签，例如 `v0.1.0`。
-3. `Release` 工作流获取最新 SDK、构建对应 CLI、运行测试，然后为 linux/amd64、linux/arm64、darwin/amd64、darwin/arm64、windows/amd64 打包，上传归档并发布该版本的说明。
+3. `Release` 工作流获取 `go.mod` 锁定的 SDK、构建对应 CLI、运行测试，然后为 linux/amd64、linux/arm64、darwin/amd64、darwin/arm64、windows/amd64 打包，上传归档并发布该版本的说明。
 
 确保生成后仓库已启用 GitHub Actions。标签须与插件版本一致，`source` 须与仓库路径一致；校验失败时发布脚本会停止。
 
