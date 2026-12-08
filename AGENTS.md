@@ -7,7 +7,7 @@
 
 本仓是 AlonaBot 插件项目模板，提供与 `alonabot init` 一致的 hello 示例、plugintest 集成测试，以及五平台打包与 GitHub Release 工作流。插件通过 SDK 与 Core 通信，身份、版本与来源由 `plugin.yaml` 声明。
 
-在插件构造期用 `sdk/tool`、`sdk/rpc` 和 `sdk/web` 注册 AI 工具、类型化 RPC 和 HTTP 路由。使用与 SDK 同版本的 `alonabot build` 生成组件资源并构建插件。
+在插件构造期用 `p.Tool(name).Handle(fn)`、`p.RPC(method).Handle(fn)` 和 `p.HTTP(method, path).Handle(handler)` 注册 AI 工具、类型化 RPC 和 HTTP 路由。使用与 SDK 同版本的 `alonabot build` 生成组件资源并构建插件。
 
 ## 硬规则
 
