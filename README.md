@@ -7,7 +7,7 @@ A project template for developing AlonaBot plugins. It demonstrates the same hel
 ## Create a plugin project
 
 1. Select [Use this template](https://github.com/new?template_owner=AlonaBot&template_name=alonabot-plugin-template), then clone your new repository.
-2. Set the `module` in `go.mod` to your repository path and update imports of this project. Keep the SDK path `github.com/AlonaBot/AlonaBot` unchanged.
+2. Set the `module` in `go.mod` to your repository path and update imports of this project. Rename `cmd/alonabot-plugin-template/` to match your executable name. Keep the SDK path `github.com/AlonaBot/AlonaBot` unchanged.
 3. Update `id`, `name`, `description`, `author`, and `source` in `plugin.yaml`. Use the `alonabot-plugin-` prefix followed by lowercase letters, digits, and hyphens for `id`. Set `source` to `github.com/<account>/<repository>`; the release script checks it against the actual repository.
 4. Replace the `owner` assignee placeholder in `.github/`, choose a license, and add `LICENSE`. Replace both READMEs with development and usage instructions for your plugin.
 
@@ -19,7 +19,7 @@ Install the Go version declared in `go.mod`, then fetch the pinned SDK and insta
 
 ```bash
 sdk=github.com/AlonaBot/AlonaBot
-version=v0.6.0-dev.0
+version=v0.6.0-dev.0.0.20261208131524-54b19880d82f
 go get "${sdk}@${version}"
 GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 ```
@@ -28,7 +28,7 @@ GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 
 ```powershell
 $sdk = 'github.com/AlonaBot/AlonaBot'
-$version = 'v0.6.0-dev.0'
+$version = 'v0.6.0-dev.0.0.20261208131524-54b19880d82f'
 go get "${sdk}@${version}"
 $env:GOTOOLCHAIN = go env GOVERSION
 go install "${sdk}/cmd/alonabot@${version}"
@@ -38,6 +38,7 @@ Remove-Item Env:GOTOOLCHAIN
 ## Write commands
 
 - `plugin.go`: `New` creates the plugin and registers the hello command.
+- `cmd/alonabot-plugin-template/main.go`: standalone Core and terminal chat entry point.
 - `plugin_config_schema.json`: configuration declarations, initially empty.
 - `plugin_test.go`: command reply tests using a real Core and test Adapter.
 - `plugin.yaml`: plugin identity, version, and source.
@@ -55,9 +56,21 @@ The handler replies with `c.Reply("Hello AlonaBot")`; `.Menu()` adds the command
 
 To add a command, register its handler in `New`, add configuration declarations as needed, and verify replies and failure paths in `plugin_test.go`. Split implementation files by feature as the plugin grows.
 
-During plugin construction, register AI tools with `tool.Register`, typed RPCs with `rpc.Register` or `rpc.RegisterStream`, and HTTP routes with `web.Register`. RPC handlers receive `*sdk.RPCContext`. The matching CLI generates component resources during the build.
+During plugin construction, register AI tools with `p.Tool(name).Description(text).Handle(fn)`, typed RPCs with `p.RPC(method).Handle(fn)` or `p.RPCStream(stream).Handle(fn)`, and HTTP routes with `p.HTTP(method, path).Handle(handler)`. RPC handlers receive `*sdk.RPCContext`. Use `plugintest.New(t).Plugin(p).Start()` to start an integration test. Name scalar command arguments explicitly with `.Args(...)` before using `.Optional(...)`.
+
+`New` loads the embedded manifest and configuration schema with `component.FromFS`. If you add `i18n/` or `assets/`, include those directories in the `//go:embed` directive. The matching CLI uses project resources during its own builds.
 
 ## Debug and check locally
+
+Run the plugin directly with Go:
+
+```bash
+go run ./cmd/alonabot-plugin-template
+```
+
+Enter `/hello` in the terminal to receive `Hello AlonaBot`. Press Ctrl-C to stop Core. Runtime data is stored in `data/`. The entry point uses `embedded.New().Plugin(plugin.New()).Console().Run()`; an existing Go host can also register `plugin.New()` with its own embedded Core.
+
+For automatic rebuilding during development, use the CLI:
 
 ```bash
 alonabot run --reload .

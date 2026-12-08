@@ -9,7 +9,7 @@ import (
 // TestCommands 用真实 Core 与测试 Adapter 走一遍全部命令。
 func TestCommands(t *testing.T) {
 	p := New()
-	h := plugintest.Start(t, plugintest.Plugin(p))
+	h := plugintest.New(t).Plugin(p).Start()
 	user := plugintest.User{ID: "alice"}
 	chat := plugintest.Private(user.ID)
 
