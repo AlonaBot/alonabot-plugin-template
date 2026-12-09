@@ -19,7 +19,7 @@ Install the Go version declared in `go.mod`, then fetch the pinned SDK and insta
 
 ```bash
 sdk=github.com/AlonaBot/AlonaBot
-version=v0.6.0-dev.0.0.20261208190134-f84a3c6945e3
+version=v0.6.0
 go get "${sdk}@${version}"
 GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 ```
@@ -28,7 +28,7 @@ GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 
 ```powershell
 $sdk = 'github.com/AlonaBot/AlonaBot'
-$version = 'v0.6.0-dev.0.0.20261208190134-f84a3c6945e3'
+$version = 'v0.6.0'
 go get "${sdk}@${version}"
 $env:GOTOOLCHAIN = go env GOVERSION
 go install "${sdk}/cmd/alonabot@${version}"
