@@ -27,3 +27,7 @@
 ## 检查命令
 
 按改动范围运行 `go vet ./...`、`golangci-lint run`、`go test -race ./...`、`alonabot check .` 和 `alonabot test .`，详见[贡献指南](CONTRIBUTING.zh-CN.md#验证改动)。
+
+## 提交约定
+
+- 提交消息、PR 标题和 squash 消息采用 `type(scope): 中文摘要`；破坏性变更用 `!` 与独立 `BREAKING CHANGE:` 说明。按 [贡献指南](CONTRIBUTING.zh-CN.md)运行提交校验并完成 PR 模板。
