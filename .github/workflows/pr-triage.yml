@@ -1,4 +1,4 @@
-# 只写 GitHub 标签和 assignee，不 checkout、不运行 PR 提交的代码。
+# 从受信配置同步 GitHub 标签，不 checkout、不运行 PR 提交的代码。
 name: PR triage
 
 on:
@@ -20,8 +20,3 @@ jobs:
           configuration-path: .github/labeler.yml
           repo-token: ${{ github.token }}
           sync-labels: true
-      - name: Assign maintainer
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr edit "$PR_URL" --add-assignee owner
