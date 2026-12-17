@@ -13,14 +13,15 @@ A project template for developing AlonaBot plugins. It demonstrates the same hel
 
 ## Set up the SDK and CLI
 
+Plugins built from this template require **component protocol 3.0**. Upgrade Core and all components together; protocol 2 packages are incompatible.
+
 Install the Go version declared in `go.mod`, then fetch the pinned SDK and install the matching CLI with the plugin project's Go toolchain.
 
 **Bash (Linux / macOS)**
 
 ```bash
 sdk=github.com/AlonaBot/AlonaBot
-version=v0.6.0
-go get "${sdk}@${version}"
+version=$(go list -m -f '{{.Version}}' "$sdk")
 GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 ```
 
@@ -28,8 +29,7 @@ GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 
 ```powershell
 $sdk = 'github.com/AlonaBot/AlonaBot'
-$version = 'v0.6.0'
-go get "${sdk}@${version}"
+$version = go list -m -f '{{.Version}}' $sdk
 $env:GOTOOLCHAIN = go env GOVERSION
 go install "${sdk}/cmd/alonabot@${version}"
 Remove-Item Env:GOTOOLCHAIN
