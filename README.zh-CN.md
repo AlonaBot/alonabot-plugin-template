@@ -13,14 +13,15 @@
 
 ## 准备 SDK 与 CLI
 
+用此模板构建的插件仅支持**组件协议 3.0**。请成套升级 Core 和全部组件，不能混用协议 2 的包。
+
 先安装 `go.mod` 声明的 Go 版本，再获取锁定的 SDK，并用插件工程的 Go 工具链安装配套 CLI。
 
 **Bash (Linux / macOS)**
 
 ```bash
 sdk=github.com/AlonaBot/AlonaBot
-version=v0.6.0
-go get "${sdk}@${version}"
+version=$(go list -m -f '{{.Version}}' "$sdk")
 GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 ```
 
@@ -28,8 +29,7 @@ GOTOOLCHAIN="$(go env GOVERSION)" go install "${sdk}/cmd/alonabot@${version}"
 
 ```powershell
 $sdk = 'github.com/AlonaBot/AlonaBot'
-$version = 'v0.6.0'
-go get "${sdk}@${version}"
+$version = go list -m -f '{{.Version}}' $sdk
 $env:GOTOOLCHAIN = go env GOVERSION
 go install "${sdk}/cmd/alonabot@${version}"
 Remove-Item Env:GOTOOLCHAIN
