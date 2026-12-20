@@ -56,7 +56,7 @@ The handler replies with `c.Reply("Hello AlonaBot")`; `.Menu()` adds the command
 
 To add a command, register its handler in `New`, add configuration declarations as needed, and verify replies and failure paths in `plugin_test.go`. Split implementation files by feature as the plugin grows.
 
-During plugin construction, register AI tools with `p.Tool(name).Description(text).Handle(fn)`, typed RPCs with `p.RPC(method).Handle(fn)` or `p.RPCStream(stream).Handle(fn)`, and HTTP routes with `p.HTTP(method, path).Handle(handler)`. RPC handlers receive `*sdk.RPCContext`. Use `plugintest.New(t).Plugin(p).Start()` to start an integration test. Name scalar command arguments explicitly with `.Args(...)` before using `.Optional(...)`.
+During plugin construction, register AI tools with `p.Tool(name).Description(text).Handle(fn)`, typed RPCs with `p.RPC(method).Handle(fn)` or `p.RPCStream(stream).Handle(fn)`, and HTTP routes with `p.HTTP(method, path).Handle(handler)`. RPC handlers receive `*sdk.RPCContext`. Use `plugintest.New(t).Plugin(p).Start()` to start an integration test. Declare command arguments as a struct parameter of the handler: `arg` tags name them, pointer fields are optional, and the `raw` option keeps the remaining text unchanged.
 
 `New` loads the embedded manifest and configuration schema with `component.FromFS`. If you add `i18n/` or `assets/`, include those directories in the `//go:embed` directive. The matching CLI uses project resources during its own builds.
 
