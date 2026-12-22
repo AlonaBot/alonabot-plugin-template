@@ -6,23 +6,8 @@ import (
 	"github.com/AlonaBot/AlonaBot/plugintest"
 )
 
-// TestCommands 用真实 Core 与测试 Adapter 走一遍全部命令。
-func TestCommands(t *testing.T) {
-	p := New()
-	h := plugintest.New(t).Plugin(p).Start()
+func TestHello(t *testing.T) {
+	h := plugintest.New(t).Plugin(New()).Start()
 	user := plugintest.User{ID: "alice"}
-	chat := plugintest.Private(user.ID)
-
-	reply := func(text string) string {
-		t.Helper()
-		result := h.Text(chat, user, text)
-		if len(result.Sends) != 1 {
-			t.Fatalf("%s: sends = %+v, want 1", text, result)
-		}
-		return result.Sends[0].Text()
-	}
-
-	if got := reply("/hello"); got != "Hello AlonaBot" {
-		t.Errorf("/hello = %q", got)
-	}
+	h.Text(plugintest.Private(user.ID), user, "/hello").RequireReply(t, "Hello AlonaBot")
 }
