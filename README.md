@@ -9,7 +9,7 @@ A project template for developing AlonaBot plugins. It demonstrates a bilingual 
 1. Select [Use this template](https://github.com/new?template_owner=AlonaBot&template_name=alonabot-plugin-template), then clone your new repository.
 2. Set the `module` in `go.mod` to your repository path and update imports of this project. Rename `cmd/alonabot-plugin-template/` to match your executable name. Keep the SDK path `github.com/AlonaBot/AlonaBot` unchanged.
 3. Update `id`, `name`, `description`, `author`, and `source` in `plugin.yaml`. Use the `alonabot-plugin-` prefix followed by lowercase letters, digits, and hyphens for `id`. Set `source` to `github.com/<account>/<repository>`; the release script checks it against the actual repository.
-4. Review the `owner` assignee, documentation and security reporting links in `.github/`, choose a license, and add `LICENSE`. Replace both READMEs with development and usage instructions for your plugin.
+4. Choose a license and add `LICENSE`. Replace both READMEs with development and usage instructions for your plugin.
 5. Replace `/hello` together with its `i18n/` messages, test and usage example. Run `go test ./...` to verify the reply. For local development, start from a template snapshot including dotfiles and trim `.github/` as needed. If using Git, run `git init -b main` in a fresh directory. Keep existing history in a clone.
 
 ## Set up the SDK and CLI
