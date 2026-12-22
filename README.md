@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-A project template for developing AlonaBot plugins. It demonstrates the same hello example as `alonabot init`, plugintest integration tests, and five-platform packaging with GitHub Releases.
+A project template for developing AlonaBot plugins. It demonstrates a bilingual hello command, plugintest integration tests, and five-platform packaging with GitHub Releases.
 
 ## Create a plugin project
 
@@ -10,10 +10,11 @@ A project template for developing AlonaBot plugins. It demonstrates the same hel
 2. Set the `module` in `go.mod` to your repository path and update imports of this project. Rename `cmd/alonabot-plugin-template/` to match your executable name. Keep the SDK path `github.com/AlonaBot/AlonaBot` unchanged.
 3. Update `id`, `name`, `description`, `author`, and `source` in `plugin.yaml`. Use the `alonabot-plugin-` prefix followed by lowercase letters, digits, and hyphens for `id`. Set `source` to `github.com/<account>/<repository>`; the release script checks it against the actual repository.
 4. Choose a license and add `LICENSE`. Replace both READMEs with development and usage instructions for your plugin.
+5. Replace `/hello` together with its `i18n/` messages, test and usage example. Run `go test ./...` to verify the reply. For local development, start from a template snapshot including dotfiles and trim `.github/` as needed. If using Git, run `git init -b main` in a fresh directory. Keep existing history in a clone.
 
 ## Set up the SDK and CLI
 
-Plugins built from this template require **component protocol 3.0**. Upgrade Core and all components together; protocol 2 packages are incompatible.
+The template pins AlonaBot `v0.6.1`. Check protocol compatibility with the target Core before deploying. Rebuild with the matching CLI after upgrading the SDK.
 
 Install the Go version declared in `go.mod`, then fetch the pinned SDK and install the matching CLI with the plugin project's Go toolchain.
 
@@ -48,17 +49,17 @@ The `hello` command is registered with:
 
 ```go
 p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.CommandContext) error {
-    return c.Reply("Hello AlonaBot")
+	return c.Reply(c.T("hello"))
 })
 ```
 
-The handler replies with `c.Reply("Hello AlonaBot")`; `.Menu()` adds the command to automatic menus.
+The handler replies with `c.Reply(c.T("hello"))`; `.Menu()` adds the command to automatic menus.
 
 To add a command, register its handler in `New`, add configuration declarations as needed, and verify replies and failure paths in `plugin_test.go`. Split implementation files by feature as the plugin grows.
 
 During plugin construction, register AI tools with `p.Tool(name).Description(text).Handle(fn)`, typed RPCs with `p.RPC(method).Handle(fn)` or `p.RPCStream(stream).Handle(fn)`, and HTTP routes with `p.HTTP(method, path).Handle(handler)`. RPC handlers receive `*sdk.RPCContext`. Use `plugintest.New(t).Plugin(p).Start()` to start an integration test. Declare command arguments as a struct parameter of the handler: `arg` tags name them, pointer fields are optional, and the `raw` option keeps the remaining text unchanged.
 
-`New` loads the embedded manifest and configuration schema with `component.FromFS`. If you add `i18n/` or `assets/`, include those directories in the `//go:embed` directive. The matching CLI uses project resources during its own builds.
+`New` loads the embedded manifest and configuration schema with `component.FromFS`. If you add `assets/`, include those directories in the `//go:embed` directive. The matching CLI uses project resources during its own builds.
 
 ## Debug and check locally
 
@@ -68,7 +69,7 @@ Run the plugin directly with Go:
 go run ./cmd/alonabot-plugin-template
 ```
 
-Enter `/hello` in the terminal to receive `Hello AlonaBot`. Press Ctrl-C to stop Core. Runtime data is stored in `data/`. The entry point uses `embedded.New().Plugin(plugin.New()).Console().Run()`; an existing Go host can also register `plugin.New()` with its own embedded Core.
+Enter `/hello` in the terminal to receive `Hello AlonaBot` or `你好，AlonaBot` depending on the locale. Press Ctrl-C to stop Core. Runtime data is stored in `data/`. The entry point uses `embedded.New().Plugin(plugin.New()).Console().Run()`; an existing Go host can also register `plugin.New()` with its own embedded Core.
 
 For automatic rebuilding during development, use the CLI:
 
@@ -88,13 +89,23 @@ Build a package for one platform locally:
 alonabot pack . --target linux/amd64 --out bin
 ```
 
+Test an archive for your host platform. Run `alonabot --console --data-dir ./data/release-check --listen 127.0.0.1:17650` in a separate terminal. In a second terminal in the same directory, replace the macOS ARM64 filename, plugin ID and port below as needed. Review the source before confirming installation. Enable the newly installed plugin, enter `/hello` in the first terminal and press Ctrl-C when done.
+
+```bash
+alonabot install bin/alonabot-plugin-template-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot enable alonabot-plugin-template --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+```
+
 To publish from your own repository:
 
-1. Update `version` in `plugin.yaml`. Replace the examples in `CHANGELOG.md` with actual English release notes under a `## [version] - YYYY-MM-DD` heading.
+1. Record user-visible changes under `Unreleased` following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). At release, update `version` in `plugin.yaml` and move the relevant entries under `## [version] - YYYY-MM-DD`. Keep `Unreleased` at the top and omit empty categories.
+   In a clean copy, run `scripts/release.sh v0.1.0 owner/repo` with your tag and repository. It replaces `dist/`. Inspect the five archives and `notes.md` before pushing.
 2. Commit the changes, then create and push a matching `v<version>` tag, such as `v0.1.0`.
 3. The `Release` workflow fetches the SDK pinned in `go.mod`, builds its matching CLI, runs tests, and packages linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, and windows/amd64. It uploads the archives and publishes the version's release notes.
 
 Enable GitHub Actions in the generated repository. The tag must match the plugin version, and `source` must match the repository path; the release script stops if either check fails.
+
+Verify the Release assets and test installation and commands with a separate data directory. To list the plugin, follow the [store submission guide](https://github.com/AlonaBot/plugin-store).
 
 ## Contribute to the plugin
 

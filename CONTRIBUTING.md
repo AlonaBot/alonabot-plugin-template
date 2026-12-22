@@ -6,9 +6,11 @@ Contributions to features, bug fixes, tests, and documentation are welcome. See 
 
 The SDK version is pinned in `go.mod`; Dependabot checks daily and opens `build(deps): 升级 AlonaBot SDK` PRs to upgrade it.
 
+Branch from current `main` using `feat/topic`, `fix/topic` or `docs/topic`. Keep each PR focused. Follow [Google Go Style](https://google.github.io/styleguide/go/), test observable risks and record notable user-facing changes under `Unreleased` in `CHANGELOG.md`.
+
 ## Change the plugin
 
-Commands are registered in `New` in `plugin.go`. When adding or changing a feature, update configuration declarations in `plugin_config_schema.json` and add corresponding tests in `plugin_test.go`. Update the README when usage changes.
+Commands are registered in `New` in `plugin.go`. Update `plugin_config_schema.json` when configuration changes. Prefer updating existing behavior tests and add cases for new regression risks. Update the README when usage changes.
 
 For bug reports, include the plugin and SDK versions, operating system, reproduction steps, and relevant logs. Remove credentials and private data. Discuss larger features in an Issue with a proposed design and use cases.
 

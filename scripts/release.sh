@@ -20,6 +20,16 @@ if [[ "$source" != "github.com/$repo" ]]; then
   exit 1
 fi
 
+# 版本按字面匹配，发布前拦截空章节，保留上一次的构建产物。
+notes=$(awk -v heading="[$version]" '
+  $1 == "##" { if (found) exit; found = ($2 == heading); next }
+  found { print }
+' CHANGELOG.md)
+if ! grep -q '[^[:space:]]' <<< "$notes"; then
+  echo "CHANGELOG.md has no release notes for $version" >&2
+  exit 1
+fi
+
 rm -rf dist
 args=()
 for target in "${targets[@]}"; do
@@ -27,13 +37,4 @@ for target in "${targets[@]}"; do
 done
 alonabot pack . "${args[@]}" --out dist
 
-# 取出 CHANGELOG.md 中「## [版本]」到下一个「## [」之间的内容作为发布说明。
-awk -v v="$version" '
-  $0 ~ "^## \\[" v "\\]" { found = 1; next }
-  found && /^## \[/ { exit }
-  found { print }
-' CHANGELOG.md > dist/notes.md
-if [[ ! -s dist/notes.md ]]; then
-  echo "CHANGELOG.md has no section for $version" >&2
-  exit 1
-fi
+printf '%s\n' "$notes" > dist/notes.md

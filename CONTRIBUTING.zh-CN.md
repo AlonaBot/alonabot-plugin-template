@@ -6,9 +6,11 @@
 
 SDK 版本固定在 `go.mod`，由 Dependabot 每天检查并开 `build(deps): 升级 AlonaBot SDK` PR 升级。
 
+从最新 `main` 创建 `feat/主题`、`fix/主题` 或 `docs/主题` 分支，每个 PR 聚焦一个问题。采用 [Google Go Style](https://google.github.io/styleguide/go/)，按业务风险选测试，用户可见变化记入 `CHANGELOG.md` 的 `Unreleased`。
+
 ## 修改插件
 
-命令在 `plugin.go` 的 `New` 中注册。新增或修改功能时，同步调整配置声明 `plugin_config_schema.json`，并在 `plugin_test.go` 中补充对应测试。涉及使用方式变化时，更新 README。
+命令在 `plugin.go` 的 `New` 中注册。配置变化时同步调整 `plugin_config_schema.json`，优先更新现有行为测试，仅为新的回归风险补用例。涉及使用方式变化时，更新 README。
 
 报告问题请附上插件与 SDK 版本、操作系统、复现步骤及相关日志，并移除凭据和私人数据。较大的功能建议先通过 Issue 讨论设计与使用场景。
 

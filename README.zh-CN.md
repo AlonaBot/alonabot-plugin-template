@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-用于开发 AlonaBot 插件的项目模板。提供与 `alonabot init` 一致的 hello 示例、plugintest 集成测试，以及五平台打包与 GitHub Release 工作流。
+用于开发 AlonaBot 插件的项目模板。提供双语 hello 示例、plugintest 集成测试，以及五平台打包与 GitHub Release 工作流。
 
 ## 创建插件项目
 
@@ -10,10 +10,11 @@
 2. 将 `go.mod` 的 `module` 改为新仓库路径；代码中的本项目 import 同步修改。将 `cmd/alonabot-plugin-template/` 改为自己的可执行程序名。保留 SDK 的 `github.com/AlonaBot/AlonaBot` 路径。
 3. 修改 `plugin.yaml`：设置 `id`、`name`、`description`、`author` 和 `source`。`id` 使用 `alonabot-plugin-` 前缀及小写字母、数字、连字符；`source` 填写 `github.com/<账号>/<仓库名>`，发布脚本会核对它与实际仓库一致。
 4. 选择许可证并添加 `LICENSE`。将双语 README 改为自己插件的开发与使用说明。
+5. 替换 `/hello` 后同步修改 `i18n/`、命令测试与使用示例。先跑 `go test ./...` 验证回复。仅在本地开发时可从模板快照开始，保留隐藏文件，按需裁剪 `.github/`。使用 Git 时在新目录执行 `git init -b main`，已克隆的仓库沿用原有历史。
 
 ## 准备 SDK 与 CLI
 
-用此模板构建的插件仅支持**组件协议 3.0**。请成套升级 Core 和全部组件，不能混用协议 2 的包。
+模板锁定 AlonaBot `v0.6.1`。部署前核对目标 Core 与组件的协议兼容性，升级 SDK 后用对应版本的 CLI 重新构建。
 
 先安装 `go.mod` 声明的 Go 版本，再获取锁定的 SDK，并用插件工程的 Go 工具链安装配套 CLI。
 
@@ -48,17 +49,17 @@ Remove-Item Env:GOTOOLCHAIN
 
 ```go
 p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.CommandContext) error {
-    return c.Reply("Hello AlonaBot")
+	return c.Reply(c.T("hello"))
 })
 ```
 
-处理函数通过 `c.Reply("Hello AlonaBot")` 回复；`.Menu()` 将命令加入自动菜单。
+处理函数通过 `c.Reply(c.T("hello"))` 回复；`.Menu()` 将命令加入自动菜单。
 
 新增命令时，在 `New` 中注册处理函数，按需补充配置声明，并在 `plugin_test.go` 中验证回复与失败路径。实现增多后可按功能拆分文件。
 
 在插件构造期用 `p.Tool(name).Description(text).Handle(fn)` 注册 AI 工具，用 `p.RPC(method).Handle(fn)` 或 `p.RPCStream(stream).Handle(fn)` 注册类型化 RPC，RPC 处理函数接收 `*sdk.RPCContext`。HTTP 路由用 `p.HTTP(method, path).Handle(handler)` 登记。通过 `plugintest.New(t).Plugin(p).Start()` 启动集成测试。命令参数用处理函数的结构体参数声明：`arg` 标签写参数名，指针字段表示可选，`raw` 选项原样保留剩余文本。
 
-`New` 通过 `component.FromFS` 加载嵌入的清单和配置 Schema。新增 `i18n/` 或 `assets/` 时，一并写入 `//go:embed` 指令。配套 CLI 构建时优先使用工程资源。
+`New` 通过 `component.FromFS` 加载嵌入的清单和配置 Schema。新增 `assets/` 时，一并写入 `//go:embed` 指令。配套 CLI 构建时优先使用工程资源。
 
 ## 本地调试与检查
 
@@ -68,7 +69,7 @@ p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.Comm
 go run ./cmd/alonabot-plugin-template
 ```
 
-在终端输入 `/hello`，即可收到 `Hello AlonaBot`。按 Ctrl-C 停止 Core。运行数据写入 `data/`。主程序通过 `embedded.New().Plugin(plugin.New()).Console().Run()` 启动；已有 Go 宿主也可将 `plugin.New()` 登记到自己的嵌入式 Core。
+在终端输入 `/hello`，可按语言设置收到 `Hello AlonaBot` 或 `你好，AlonaBot`。按 Ctrl-C 停止 Core。运行数据写入 `data/`。主程序通过 `embedded.New().Plugin(plugin.New()).Console().Run()` 启动；已有 Go 宿主也可将 `plugin.New()` 登记到自己的嵌入式 Core。
 
 开发时需要自动重建，可使用 CLI：
 
@@ -88,13 +89,23 @@ alonabot run --reload .
 alonabot pack . --target linux/amd64 --out bin
 ```
 
+用本机平台的归档做安装验证。先在独立终端运行 `alonabot --console --data-dir ./data/release-check --listen 127.0.0.1:17650`，再在同一目录的另一终端执行以下命令。示例使用 macOS ARM64，请替换文件名、插件 ID 和空闲端口。核对来源后确认安装，首次安装还需启用。回到第一个终端输入 `/hello` 验证回复，完成后按 Ctrl-C 停止。
+
+```bash
+alonabot install bin/alonabot-plugin-template-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot enable alonabot-plugin-template --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+```
+
 发布到自己的仓库：
 
-1. 更新 `plugin.yaml` 的 `version`，将 `CHANGELOG.md` 示例替换为实际英文发布说明，使用 `## [版本] - YYYY-MM-DD` 标题。
+1. 将用户可见变化按 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 写入 `Unreleased`。发布时更新 `plugin.yaml` 的 `version`，将本次条目移至 `## [版本] - YYYY-MM-DD` 下，保留顶部 `Unreleased`。只写有内容的分类。
+   发布前可在干净副本执行 `scripts/release.sh v0.1.0 owner/repo`，参数换成实际标签和仓库。脚本重建 `dist/`，检查五个归档和 `notes.md` 后再推送。
 2. 提交变更后，创建并推送匹配的 `v<版本>` 标签，例如 `v0.1.0`。
 3. `Release` 工作流获取 `go.mod` 锁定的 SDK、构建对应 CLI、运行测试，然后为 linux/amd64、linux/arm64、darwin/amd64、darwin/arm64、windows/amd64 打包，上传归档并发布该版本的说明。
 
 确保生成后仓库已启用 GitHub Actions。标签须与插件版本一致，`source` 须与仓库路径一致；校验失败时发布脚本会停止。
+
+发布后核对 Release 附件，在独立数据目录安装并验证命令。需要上架时按 [商店提交指南](https://github.com/AlonaBot/plugin-store) 申请收录。
 
 ## 参与插件开发
 
