@@ -9,7 +9,7 @@
 1. 点击[使用此模板](https://github.com/new?template_owner=AlonaBot&template_name=alonabot-plugin-template)，创建并克隆自己的仓库。
 2. 将 `go.mod` 的 `module` 改为新仓库路径；代码中的本项目 import 同步修改。将 `cmd/alonabot-plugin-template/` 改为自己的可执行程序名。保留 SDK 的 `github.com/AlonaBot/AlonaBot` 路径。
 3. 修改 `plugin.yaml`：设置 `id`、`name`、`description`、`author` 和 `source`。`id` 使用 `alonabot-plugin-` 前缀及小写字母、数字、连字符；`source` 填写 `github.com/<账号>/<仓库名>`，发布脚本会核对它与实际仓库一致。
-4. 替换 `.github/` 配置中的 `owner` 指派占位，选择许可证并添加 `LICENSE`。将双语 README 改为自己插件的开发与使用说明。
+4. 选择许可证并添加 `LICENSE`。将双语 README 改为自己插件的开发与使用说明。
 
 ## 准备 SDK 与 CLI
 

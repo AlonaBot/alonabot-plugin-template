@@ -1,13 +1,13 @@
-# Bug 报告表单：只收集定位问题所需的最少信息，并指派维护者跟进。
 name: Bug 报告 / Bug report
 description: 报告可以复现的问题。Report a problem you can reproduce.
 title: "[Bug] "
 labels: [bug]
-assignees: [owner]
 body:
   - type: markdown
     attributes:
       value: |
+        安全漏洞请私下联系本仓库维护者，勿在公开 Issue 中披露。
+        Report vulnerabilities privately to this repository’s maintainers.
         请先删除 Bot Token、密码和真实用户数据。
         Please remove bot tokens, passwords and real user data before posting.
   - type: textarea
@@ -29,8 +29,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: 版本与系统 / Version and OS
-      placeholder: v0.2.0 or commit SHA / 或提交号, linux/amd64
+      label: 插件版本、SDK 版本与操作系统 / Plugin version, SDK version, and OS
+      placeholder: Plugin v0.2.0, SDK v0.6.0, Linux amd64
   - type: textarea
     id: logs
     attributes:
