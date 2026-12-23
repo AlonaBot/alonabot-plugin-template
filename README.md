@@ -89,11 +89,11 @@ Build a package for one platform locally:
 alonabot pack . --target linux/amd64 --out bin
 ```
 
-Test an archive for your host platform. Run `alonabot --console --data-dir ./data/release-check --listen 127.0.0.1:17650` in a separate terminal. In a second terminal in the same directory, replace the macOS ARM64 filename, plugin ID and port below as needed. Review the source before confirming installation. Enable the newly installed plugin, enter `/hello` in the first terminal and press Ctrl-C when done.
+Test an archive for your host platform. Run `alonabot run --console --data-dir ./data/release-check --listen 127.0.0.1:17650` in a separate terminal. In a second terminal in the same directory, replace the macOS ARM64 filename, plugin ID and port below as needed. Review the source before confirming installation. Enable the newly installed plugin, enter `/hello` in the first terminal and press Ctrl-C when done.
 
 ```bash
-alonabot install bin/alonabot-plugin-template-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
-alonabot enable alonabot-plugin-template --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot plugin install bin/alonabot-plugin-template-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot plugin enable alonabot-plugin-template --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
 ```
 
 To publish from your own repository:
