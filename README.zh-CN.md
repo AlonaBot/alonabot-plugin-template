@@ -89,11 +89,11 @@ alonabot run --reload .
 alonabot pack . --target linux/amd64 --out bin
 ```
 
-用本机平台的归档做安装验证。先在独立终端运行 `alonabot --console --data-dir ./data/release-check --listen 127.0.0.1:17650`，再在同一目录的另一终端执行以下命令。示例使用 macOS ARM64，请替换文件名、插件 ID 和空闲端口。核对来源后确认安装，首次安装还需启用。回到第一个终端输入 `/hello` 验证回复，完成后按 Ctrl-C 停止。
+用本机平台的归档做安装验证。先在独立终端运行 `alonabot run --console --data-dir ./data/release-check --listen 127.0.0.1:17650`，再在同一目录的另一终端执行以下命令。示例使用 macOS ARM64，请替换文件名、插件 ID 和空闲端口。核对来源后确认安装，首次安装还需启用。回到第一个终端输入 `/hello` 验证回复，完成后按 Ctrl-C 停止。
 
 ```bash
-alonabot install bin/alonabot-plugin-template-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
-alonabot enable alonabot-plugin-template --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot plugin install bin/alonabot-plugin-template-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot plugin enable alonabot-plugin-template --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
 ```
 
 发布到自己的仓库：
