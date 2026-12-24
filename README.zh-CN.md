@@ -14,7 +14,7 @@
 
 ## 准备 SDK 与 CLI
 
-模板锁定 AlonaBot `v0.6.1`。部署前核对目标 Core 与组件的协议兼容性，升级 SDK 后用对应版本的 CLI 重新构建。
+示例使用 AlonaBot 0.7 SDK，具体版本见 `go.mod`。部署前核对目标 Core 与组件的协议兼容性，升级 SDK 后用对应版本的 CLI 重新构建。
 
 先安装 `go.mod` 声明的 Go 版本，再获取锁定的 SDK，并用插件工程的 Go 工具链安装配套 CLI。
 
@@ -48,7 +48,7 @@ Remove-Item Env:GOTOOLCHAIN
 以 `hello` 为例：
 
 ```go
-p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.CommandContext) error {
+p.Command("hello").Permission(permission.User).Menu().Description("Show a greeting").Handle(func(c *sdk.CommandContext) error {
 	return c.Reply(c.T("hello"))
 })
 ```
@@ -57,7 +57,9 @@ p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.Comm
 
 新增命令时，在 `New` 中注册处理函数，按需补充配置声明，并在 `plugin_test.go` 中验证回复与失败路径。实现增多后可按功能拆分文件。
 
-在插件构造期用 `p.Tool(name).Description(text).Handle(fn)` 注册 AI 工具，用 `p.RPC(method).Handle(fn)` 或 `p.RPCStream(stream).Handle(fn)` 注册类型化 RPC，RPC 处理函数接收 `*sdk.RPCContext`。HTTP 路由用 `p.HTTP(method, path).Handle(handler)` 登记。通过 `plugintest.New(t).Plugin(p).Start()` 启动集成测试。命令参数用处理函数的结构体参数声明：`arg` 标签写参数名，指针字段表示可选，`raw` 选项原样保留剩余文本。
+从 `sdk/permission` 导入 `permission`，从其子包导入 `caller` 和 `request`。工具必须显式声明权限。RPC 默认仅本插件可调用，HTTP 默认仅本插件页面可访问。
+
+在插件构造期用 `p.Tool(name).Description(text).Permission(caller.ID("@agent").And(permission.User)).Handle(fn)` 注册 AI 工具，用 `p.RPC(method).Permission(caller.Self).Handle(fn)` 或 `p.RPCStream(stream).Permission(caller.Self).Handle(fn)` 注册类型化 RPC，RPC 处理函数接收 `*sdk.RPCContext`。HTTP 路由用 `p.HTTP(method, path).Permission(request.OwnPage).Handle(handler)` 登记。通过 `plugintest.New(t).Plugin(p).Start()` 启动集成测试。命令参数用处理函数的结构体参数声明：`arg` 标签写参数名，指针字段表示可选，`raw` 选项原样保留剩余文本。
 
 `New` 通过 `component.FromFS` 加载嵌入的清单和配置 Schema。新增 `assets/` 时，一并写入 `//go:embed` 指令。配套 CLI 构建时优先使用工程资源。
 

@@ -14,7 +14,7 @@ A project template for developing AlonaBot plugins. It demonstrates a bilingual 
 
 ## Set up the SDK and CLI
 
-The template pins AlonaBot `v0.6.1`. Check protocol compatibility with the target Core before deploying. Rebuild with the matching CLI after upgrading the SDK.
+The examples use the AlonaBot 0.7 SDK. See `go.mod` for the exact version. Check protocol compatibility with the target Core before deploying. Rebuild with the matching CLI after upgrading the SDK.
 
 Install the Go version declared in `go.mod`, then fetch the pinned SDK and install the matching CLI with the plugin project's Go toolchain.
 
@@ -48,7 +48,7 @@ Remove-Item Env:GOTOOLCHAIN
 The `hello` command is registered with:
 
 ```go
-p.Command("hello").Menu().Description("Show a greeting").Handle(func(c *sdk.CommandContext) error {
+p.Command("hello").Permission(permission.User).Menu().Description("Show a greeting").Handle(func(c *sdk.CommandContext) error {
 	return c.Reply(c.T("hello"))
 })
 ```
@@ -57,7 +57,9 @@ The handler replies with `c.Reply(c.T("hello"))`; `.Menu()` adds the command to 
 
 To add a command, register its handler in `New`, add configuration declarations as needed, and verify replies and failure paths in `plugin_test.go`. Split implementation files by feature as the plugin grows.
 
-During plugin construction, register AI tools with `p.Tool(name).Description(text).Handle(fn)`, typed RPCs with `p.RPC(method).Handle(fn)` or `p.RPCStream(stream).Handle(fn)`, and HTTP routes with `p.HTTP(method, path).Handle(handler)`. RPC handlers receive `*sdk.RPCContext`. Use `plugintest.New(t).Plugin(p).Start()` to start an integration test. Declare command arguments as a struct parameter of the handler: `arg` tags name them, pointer fields are optional, and the `raw` option keeps the remaining text unchanged.
+Import `permission` from `sdk/permission` and `caller` and `request` from its subpackages. Tools require an explicit condition. RPC defaults to the plugin itself and HTTP to its own page.
+
+During plugin construction, register AI tools with `p.Tool(name).Description(text).Permission(caller.ID("@agent").And(permission.User)).Handle(fn)`, typed RPCs with `p.RPC(method).Permission(caller.Self).Handle(fn)` or `p.RPCStream(stream).Permission(caller.Self).Handle(fn)`, and HTTP routes with `p.HTTP(method, path).Permission(request.OwnPage).Handle(handler)`. RPC handlers receive `*sdk.RPCContext`. Use `plugintest.New(t).Plugin(p).Start()` to start an integration test. Declare command arguments as a struct parameter of the handler: `arg` tags name them, pointer fields are optional, and the `raw` option keeps the remaining text unchanged.
 
 `New` loads the embedded manifest and configuration schema with `component.FromFS`. If you add `assets/`, include those directories in the `//go:embed` directive. The matching CLI uses project resources during its own builds.
 
