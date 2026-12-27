@@ -103,7 +103,7 @@ alonabot plugin enable alonabot-plugin-template --data-dir ./data/release-check 
 1. 将用户可见变化按 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 写入 `Unreleased`。发布时更新 `plugin.yaml` 的 `version`，将本次条目移至 `## [版本] - YYYY-MM-DD` 下，保留顶部 `Unreleased`。只写有内容的分类。
    发布前可在干净副本执行 `scripts/release.sh v0.1.0 owner/repo`，参数换成实际标签和仓库。脚本重建 `dist/`，检查五个归档和 `notes.md` 后再推送。
 2. 提交变更后，创建并推送匹配的 `v<版本>` 标签，例如 `v0.1.0`。
-3. `Release` 工作流获取 `go.mod` 锁定的 SDK、构建对应 CLI、运行测试，然后为 linux/amd64、linux/arm64、darwin/amd64、darwin/arm64、windows/amd64 打包，上传归档并发布该版本的说明。
+3. `Release` 工作流获取 `go.mod` 锁定的 SDK、构建对应 CLI、运行测试，然后为 linux/amd64、linux/arm64、darwin/amd64、darwin/arm64、windows/amd64 打包。工作流校验五份归档，在隔离的 Core 中安装并启用运行器对应的平台包，成功后自动发布归档和版本说明。模板仓库自身跳过发布。
 
 确保生成后仓库已启用 GitHub Actions。标签须与插件版本一致，`source` 须与仓库路径一致；校验失败时发布脚本会停止。
 
