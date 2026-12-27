@@ -15,7 +15,7 @@
 
 默认采用 [Google Go Style](https://google.github.io/styleguide/go/)。有配套技能时，开发用 `alonabot-plugin`，设计、测试取舍与交付用 `alonabot-engineering`。从 `New` 追到回复，简单命令就地实现，出现独立职责再按业务拆文件。保留每次 `New` 的状态隔离。
 
-CLI 与嵌入入口都要验证。新增翻译时同步 `i18n`，用户可感知的变化写入 `CHANGELOG.md` 顶部的 `Unreleased`。发布前按 README 归档。推送版本标签会自动发布，须获得发布授权。
+CLI 与嵌入入口都要验证。新增翻译时同步 `i18n`，用户可感知的变化写入 `CHANGELOG.md` 顶部的 `Unreleased`。发布前按 README 归档。模板仓自身跳过发布。派生仓获授权后推送匹配的版本标签，工作流完成五平台打包和验包后自动发布。
 
 ## 硬规则
 
