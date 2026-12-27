@@ -4,9 +4,12 @@
 # 输出：dist/ 下的归档与 notes.md。
 set -euo pipefail
 
+if [[ $# != 2 && ( $# != 3 || $3 != --notes-only ) ]]; then
+  echo "Usage: scripts/release.sh <tag> <owner/repo> [--notes-only]" >&2
+  exit 1
+fi
 tag="$1"
 repo="$2"
-targets=(linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64)
 
 version="$(sed -n 's/^version: *//p' plugin.yaml)"
 source="$(sed -n 's/^source: *//p' plugin.yaml)"
@@ -31,10 +34,15 @@ if ! grep -q '[^[:space:]]' <<< "$notes"; then
 fi
 
 rm -rf dist
-args=()
-for target in "${targets[@]}"; do
-  args+=(--target "$target")
-done
-alonabot pack . "${args[@]}" --out dist
+if [[ ${3:-} == --notes-only ]]; then
+  mkdir dist
+else
+  targets=(linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64)
+  args=()
+  for target in "${targets[@]}"; do
+    args+=(--target "$target")
+  done
+  alonabot pack . "${args[@]}" --out dist
+fi
 
 printf '%s\n' "$notes" > dist/notes.md

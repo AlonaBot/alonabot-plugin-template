@@ -103,7 +103,7 @@ To publish from your own repository:
 1. Record user-visible changes under `Unreleased` following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). At release, update `version` in `plugin.yaml` and move the relevant entries under `## [version] - YYYY-MM-DD`. Keep `Unreleased` at the top and omit empty categories.
    In a clean copy, run `scripts/release.sh v0.1.0 owner/repo` with your tag and repository. It replaces `dist/`. Inspect the five archives and `notes.md` before pushing.
 2. Commit the changes, then create and push a matching `v<version>` tag, such as `v0.1.0`.
-3. The `Release` workflow fetches the SDK pinned in `go.mod`, builds its matching CLI, runs tests, and packages linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, and windows/amd64. It uploads the archives and publishes the version's release notes.
+3. The `Release` workflow fetches the SDK pinned in `go.mod`, builds its matching CLI, runs tests, and packages linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, and windows/amd64. It verifies all five archives and activates the runner’s native package in an isolated Core before publishing the archives and release notes. The template repository skips publication.
 
 Enable GitHub Actions in the generated repository. The tag must match the plugin version, and `source` must match the repository path; the release script stops if either check fails.
 
