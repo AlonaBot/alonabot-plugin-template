@@ -55,7 +55,7 @@ p.Command("hello").Permission(permission.User).Menu().Description("Show a greeti
 
 处理函数通过 `c.Reply(c.T("hello"))` 回复；`.Menu()` 将命令加入自动菜单。
 
-新增命令时，在 `New` 中注册处理函数，按需补充配置声明，并在 `plugin_test.go` 中验证回复与失败路径。实现增多后可按功能拆分文件。
+新增命令时，在 `New` 中注册处理函数，按需补充配置声明，并在 `plugin_test.go` 中验证回复与失败路径。单一职责的轻量插件无需创建 `internal/`，按职责与 `plugin.go` 平铺在根包即可；出现多职责或持久化后再在 `internal/` 下直接按领域平铺子包，不建与组件同名的单层包裹目录。
 
 从 `sdk/permission` 导入 `permission`，从其子包导入 `caller` 和 `request`。工具必须显式声明权限。RPC 默认仅本插件可调用，HTTP 默认仅本插件页面可访问。
 

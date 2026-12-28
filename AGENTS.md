@@ -13,7 +13,7 @@
 
 ## 工程选择
 
-默认采用 [Google Go Style](https://google.github.io/styleguide/go/)。有配套技能时，开发用 `alonabot-plugin`，设计、测试取舍与交付用 `alonabot-engineering`。从 `New` 追到回复，简单命令就地实现，出现独立职责再按业务拆文件。保留每次 `New` 的状态隔离。
+默认采用 [Google Go Style](https://google.github.io/styleguide/go/)。有配套技能时，开发用 `alonabot-plugin`，设计、测试取舍与交付用 `alonabot-engineering`。根入口文件按角色固定为 `plugin.go`；单一职责的轻量插件不建 `internal/`，文件与 `plugin.go` 平铺在根包；出现多职责或持久化后再在 `internal/` 下直接按领域平铺子包，不建与组件同名的包裹层目录。从 `New` 追到回复，简单命令就地实现，保留每次 `New` 的状态隔离。
 
 CLI 与嵌入入口都要验证。新增翻译时同步 `i18n`，用户可感知的变化写入 `CHANGELOG.md` 顶部的 `Unreleased`。发布前按 README 归档。模板仓自身跳过发布。派生仓获授权后推送匹配的版本标签，工作流完成五平台打包和验包后自动发布。
 

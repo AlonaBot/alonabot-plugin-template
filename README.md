@@ -55,7 +55,7 @@ p.Command("hello").Permission(permission.User).Menu().Description("Show a greeti
 
 The handler replies with `c.Reply(c.T("hello"))`; `.Menu()` adds the command to automatic menus.
 
-To add a command, register its handler in `New`, add configuration declarations as needed, and verify replies and failure paths in `plugin_test.go`. Split implementation files by feature as the plugin grows.
+To add a command, register its handler in `New`, add configuration declarations as needed, and verify replies and failure paths in `plugin_test.go`. Single-purpose plugins do not need an `internal/` directory—keep files flat alongside `plugin.go` in the root package; once multiple responsibilities or persistence emerge, flatten domain packages directly under `internal/` without a component-named wrapper directory.
 
 Import `permission` from `sdk/permission` and `caller` and `request` from its subpackages. Tools require an explicit condition. RPC defaults to the plugin itself and HTTP to its own page.
 
