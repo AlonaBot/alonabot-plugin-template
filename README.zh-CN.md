@@ -14,7 +14,7 @@
 
 ## 准备 SDK 与 CLI
 
-示例使用 AlonaBot 0.7 SDK，具体版本见 `go.mod`。部署前核对目标 Core 与组件的协议兼容性，升级 SDK 后用对应版本的 CLI 重新构建。
+示例使用 AlonaBot 0.8 SDK，具体版本见 `go.mod`。部署前核对目标 Core 与组件的协议兼容性，升级 SDK 后用对应版本的 CLI 重新构建。
 
 先安装 `go.mod` 声明的 Go 版本，再获取锁定的 SDK，并用插件工程的 Go 工具链安装配套 CLI。
 
