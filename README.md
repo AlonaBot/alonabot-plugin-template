@@ -14,7 +14,7 @@ A project template for developing AlonaBot plugins. It demonstrates a bilingual 
 
 ## Set up the SDK and CLI
 
-The examples use the AlonaBot 0.7 SDK. See `go.mod` for the exact version. Check protocol compatibility with the target Core before deploying. Rebuild with the matching CLI after upgrading the SDK.
+The examples use the AlonaBot 0.8 SDK. See `go.mod` for the exact version. Check protocol compatibility with the target Core before deploying. Rebuild with the matching CLI after upgrading the SDK.
 
 Install the Go version declared in `go.mod`, then fetch the pinned SDK and install the matching CLI with the plugin project's Go toolchain.
 
