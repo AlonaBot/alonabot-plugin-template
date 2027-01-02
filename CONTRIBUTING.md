@@ -16,7 +16,7 @@ For bug reports, include the plugin and SDK versions, operating system, reproduc
 
 ## Verify changes
 
-Run checks relevant to your change:
+From the repository root containing `plugin.yaml`, run checks relevant to your change:
 
 ```bash
 go vet ./...
@@ -24,7 +24,10 @@ golangci-lint run
 go test -race ./...
 alonabot check .
 alonabot test .
+alonabot build .
 ```
+
+For entry point or resource changes, run `alonabot run . --console` and try `/hello` before and after a source edit to verify replies and automatic reload.
 
 Format changed Go files with `gofmt` before submitting. `go test` verifies command behavior, `alonabot check .` validates component declarations, and `alonabot test .` checks offline loading and registration. For packaging changes, build a package for the target platform using the [README](README.md#package-and-release).
 
