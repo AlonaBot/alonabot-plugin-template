@@ -2,7 +2,7 @@ module github.com/owner/alonabot-plugin-template
 
 go 1.27.5
 
-require github.com/AlonaBot/AlonaBot v0.8.0
+require github.com/AlonaBot/AlonaBot v0.8.1-0.20261231005010-5243d1d01d15
 
 require (
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect

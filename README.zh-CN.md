@@ -61,14 +61,15 @@ p.Command("hello").Permission(permission.User).Menu().Description("Show a greeti
 
 在插件构造期用 `p.Tool(name).Description(text).Permission(caller.ID("@agent").And(permission.User)).Handle(fn)` 注册 AI 工具，用 `p.RPC(method).Permission(caller.Self).Handle(fn)` 或 `p.RPCStream(stream).Permission(caller.Self).Handle(fn)` 注册类型化 RPC，RPC 处理函数接收 `*sdk.RPCContext`。HTTP 路由用 `p.HTTP(method, path).Permission(request.OwnPage).Handle(handler)` 登记。通过 `plugintest.New(t).Plugin(p).Start()` 启动集成测试。命令参数用处理函数的结构体参数声明：`arg` 标签写参数名，指针字段表示可选，`raw` 选项原样保留剩余文本。
 
-`New` 通过 `component.FromFS` 加载嵌入的清单和配置 Schema。新增 `assets/` 时，一并写入 `//go:embed` 指令。配套 CLI 构建时优先使用工程资源。
+配套 AlonaBot CLI 在构建时自动收集清单、配置 Schema、翻译和静态资源。直接使用 `go build` 时，Go 工具链不会注入工程资源。
 
 ## 本地调试与检查
 
-直接使用 Go 运行插件：
+使用与 SDK 配套的 CLI 构建并运行插件：
 
 ```bash
-go run ./cmd/alonabot-plugin-template
+alonabot build ./cmd/alonabot-plugin-template --out bin
+./bin/alonabot-plugin-template
 ```
 
 在终端输入 `/hello`，可按语言设置收到 `Hello AlonaBot` 或 `你好，AlonaBot`。按 Ctrl-C 停止 Core。运行数据写入 `data/`。主程序通过 `embedded.New().Plugin(plugin.New()).Console().Run()` 启动；已有 Go 宿主也可将 `plugin.New()` 登记到自己的嵌入式 Core。

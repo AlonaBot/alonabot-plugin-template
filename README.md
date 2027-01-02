@@ -61,14 +61,15 @@ Import `permission` from `sdk/permission` and `caller` and `request` from its su
 
 During plugin construction, register AI tools with `p.Tool(name).Description(text).Permission(caller.ID("@agent").And(permission.User)).Handle(fn)`, typed RPCs with `p.RPC(method).Permission(caller.Self).Handle(fn)` or `p.RPCStream(stream).Permission(caller.Self).Handle(fn)`, and HTTP routes with `p.HTTP(method, path).Permission(request.OwnPage).Handle(handler)`. RPC handlers receive `*sdk.RPCContext`. Use `plugintest.New(t).Plugin(p).Start()` to start an integration test. Declare command arguments as a struct parameter of the handler: `arg` tags name them, pointer fields are optional, and the `raw` option keeps the remaining text unchanged.
 
-`New` loads the embedded manifest and configuration schema with `component.FromFS`. If you add `assets/`, include those directories in the `//go:embed` directive. The matching CLI uses project resources during its own builds.
+The matching AlonaBot CLI collects the manifest, configuration schemas, translations and assets at build time. Plain `go build` does not inject project resources.
 
 ## Debug and check locally
 
-Run the plugin directly with Go:
+Build and run the plugin with the CLI matching its SDK:
 
 ```bash
-go run ./cmd/alonabot-plugin-template
+alonabot build ./cmd/alonabot-plugin-template --out bin
+./bin/alonabot-plugin-template
 ```
 
 Enter `/hello` in the terminal to receive `Hello AlonaBot` or `你好，AlonaBot` depending on the locale. Press Ctrl-C to stop Core. Runtime data is stored in `data/`. The entry point uses `embedded.New().Plugin(plugin.New()).Console().Run()`; an existing Go host can also register `plugin.New()` with its own embedded Core.
