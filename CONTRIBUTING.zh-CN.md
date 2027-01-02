@@ -16,7 +16,7 @@ SDK 版本固定在 `go.mod`，由 Dependabot 每天检查并开 `build(deps): �
 
 ## 验证改动
 
-按改动范围运行：
+在含有 `plugin.yaml` 的仓库根目录按改动范围运行：
 
 ```bash
 go vet ./...
@@ -24,7 +24,10 @@ golangci-lint run
 go test -race ./...
 alonabot check .
 alonabot test .
+alonabot build .
 ```
+
+调试入口或资源变化时，运行 `alonabot run . --console`，在修改源码前后用 `/hello` 验证回复与自动重载。
 
 提交前使用 `gofmt` 格式化修改的 Go 文件。`go test` 验证命令行为，`alonabot check .` 校验组件声明，`alonabot test .` 检查离线加载与注册。涉及打包时，按 [README](README.zh-CN.md#打包与发布) 构建目标平台的包。
 

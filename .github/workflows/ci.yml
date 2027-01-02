@@ -29,6 +29,10 @@ jobs:
           rejected=0
           while IFS= read -r -d '' path; do
             case "$path" in
+              cmd/*)
+                printf '插件入口应放在根包：%q\n' "$path"
+                rejected=1
+                ;;
               .agents/*|.claude/*|.codex/*|.serena/*|.playwright-cli/*|docs/goals/*|docs/execution-order.md|docs/benchmarks.md|spec/*|goal-[0-9]*/*|delegation-skills-workspace/*|experiments/*)
                 printf 'main 包含个人维护资料：%q\n' "$path"
                 rejected=1
@@ -52,7 +56,10 @@ jobs:
           git diff --no-renames --name-only -z "$BASE_SHA" HEAD > "$RUNNER_TEMP/changed-files"
           while IFS= read -r -d '' path; do
             case "$path" in
-              internal/*|assets/*|plugin.yaml|*schema*.json|i18n/*|changelog/*|CHANGELOG*|*.go|go.mod|go.sum|scripts/*|.github/workflows/*|.golangci.yml)
+              README*.md|CONTRIBUTING*.md|AGENTS.md|CLAUDE.md|.github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE.md)
+                continue
+                ;;
+              *)
                 echo 'check=true' >> "$GITHUB_OUTPUT"
                 break
                 ;;
@@ -84,3 +91,7 @@ jobs:
           version: v2.15.0
       - run: go build ./...
       - run: go test ./...
+      - uses: AlonaBot/AlonaBot/.github/actions/prepare-sdk-cli@34c2e5f8a794ceda8f18843cfff898d57f505f8c
+      - run: alonabot check .
+      - run: alonabot test .
+      - run: alonabot build .

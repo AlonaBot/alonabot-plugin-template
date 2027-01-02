@@ -7,7 +7,7 @@ A project template for developing AlonaBot plugins. It demonstrates a bilingual 
 ## Create a plugin project
 
 1. Select [Use this template](https://github.com/new?template_owner=AlonaBot&template_name=alonabot-plugin-template), then clone your new repository.
-2. Set the `module` in `go.mod` to your repository path and update imports of this project. Rename `cmd/alonabot-plugin-template/` to match your executable name. Keep the SDK path `github.com/AlonaBot/AlonaBot` unchanged.
+2. From the repository root, run `go mod edit -module github.com/<account>/<repository>` with your repository path. Keep the SDK path `github.com/AlonaBot/AlonaBot` unchanged.
 3. Update `id`, `name`, `description`, `author`, and `source` in `plugin.yaml`. Use the `alonabot-plugin-` prefix followed by lowercase letters, digits, and hyphens for `id`. Set `source` to `github.com/<account>/<repository>`; the release script checks it against the actual repository.
 4. Choose a license and add `LICENSE`. Replace both READMEs with development and usage instructions for your plugin.
 5. Replace `/hello` together with its `i18n/` messages, test and usage example. Run `go test ./...` to verify the reply. For local development, start from a template snapshot including dotfiles and trim `.github/` as needed. If using Git, run `git init -b main` in a fresh directory. Keep existing history in a clone.
@@ -39,7 +39,6 @@ Remove-Item Env:GOTOOLCHAIN
 ## Write commands
 
 - `plugin.go`: `New` creates the plugin and registers the hello command.
-- `cmd/alonabot-plugin-template/main.go`: standalone Core and terminal chat entry point.
 - `plugin_config_schema.json`: configuration declarations, initially empty.
 - `plugin_test.go`: command reply tests using a real Core and test Adapter.
 - `plugin.yaml`: plugin identity, version, and source.
@@ -65,38 +64,27 @@ The matching AlonaBot CLI collects the manifest, configuration schemas, translat
 
 ## Debug and check locally
 
-Build and run the plugin with the CLI matching its SDK:
+Run these commands from the repository root containing `plugin.yaml`:
 
 ```bash
-alonabot build ./cmd/alonabot-plugin-template --out bin
-./bin/alonabot-plugin-template
+alonabot check .
+alonabot test .
+alonabot run . --console
 ```
 
-Enter `/hello` in the terminal to receive `Hello AlonaBot` or `你好，AlonaBot` depending on the locale. Press Ctrl-C to stop Core. Runtime data is stored in `data/`. The entry point uses `embedded.New().Plugin(plugin.New()).Console().Run()`; an existing Go host can also register `plugin.New()` with its own embedded Core.
+After validation and offline registration, enter `/hello` in the console. Expect `Hello AlonaBot` or `你好，AlonaBot`. Edit the reply in `plugin.go`, save, and try `/hello` again after automatic reload. Press Ctrl-C to stop Core. Runtime data stays in `data/`.
 
-For automatic rebuilding during development, use the CLI:
-
-```bash
-alonabot run --reload .
-```
-
-This starts Core with the plugin and rebuilds it when source files change. Runtime data is stored in the ignored `data/` directory. Send `/hello` on a connected chat platform to try the example; the command prefix follows Core configuration.
-
-Before submitting, select checks for the affected behavior using the [contribution guide](CONTRIBUTING.md#verify-changes). `go test` runs integration tests, `alonabot check .` validates component declarations, and `alonabot test .` checks offline loading and registration.
+Run `alonabot build .` to build the component into `bin/`. A Go host can import the root package and run an embedded Core with `embedded.New().Plugin(plugin.New()).Console().Run()`. Follow the [contribution guide](CONTRIBUTING.md#verify-changes) before submitting.
 
 ## Package and release
 
-Build a package for one platform locally:
+Run `alonabot pack .` from the project root for a host archive. Add a target such as `--target linux/amd64` to cross-package.
+
+In a new empty directory, run `alonabot run --console --listen 127.0.0.1:17650` and confirm that no development component loaded. In a second terminal in that same directory, substitute the absolute archive path, plugin ID and port below. Review the source before confirming installation. After enabling the plugin, enter `/hello` in the first terminal and press Ctrl-C when done.
 
 ```bash
-alonabot pack . --target linux/amd64 --out bin
-```
-
-Test an archive for your host platform. Run `alonabot run --console --data-dir ./data/release-check --listen 127.0.0.1:17650` in a separate terminal. In a second terminal in the same directory, replace the macOS ARM64 filename, plugin ID and port below as needed. Review the source before confirming installation. Enable the newly installed plugin, enter `/hello` in the first terminal and press Ctrl-C when done.
-
-```bash
-alonabot plugin install bin/alonabot-plugin-template-0.1.0-darwin-arm64.tar.gz --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
-alonabot plugin enable alonabot-plugin-template --data-dir ./data/release-check --admin-url http://127.0.0.1:17650
+alonabot plugin install /path/to/bin/alonabot-plugin-template-0.1.0-darwin-arm64.tar.gz --admin-url http://127.0.0.1:17650
+alonabot plugin enable alonabot-plugin-template --admin-url http://127.0.0.1:17650
 ```
 
 To publish from your own repository:
